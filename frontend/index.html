@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据治理工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="mark" aria-hidden="true">▦</span><div>数据治理工作台<small>安全运营</small></div></div>
+    <nav aria-label="工作台导航">
+      <a href="#/overview" data-nav="overview">▤　治理概览</a>
+      <a href="#/batches" data-nav="batches">▥　治理批次</a>
+      <a href="#/rules" data-nav="rules">≡　治理规则</a>
+    </nav>
+    <div class="local"><span></span>本地工作台</div>
+  </aside>
+  <main class="shell">
+    <section data-page="overview" aria-labelledby="overview-title">
+      <header class="page-heading"><div><h1 id="overview-title">治理概览</h1><p>查看资产、告警、工单和漏洞的累计治理结果。</p></div><a class="primary-link" href="#/import">＋ 导入批次</a></header>
+      <dl id="overview-metrics" class="overview-metrics" aria-label="全部批次统计"></dl>
+      <p id="overview-status" class="hint" role="status"></p>
+      <div class="overview-workspace">
+      <section class="panel import" aria-labelledby="import-title">
+        <h2 id="import-title" tabindex="-1">导入数据</h2>
+        <form id="import-form">
+          <label for="source">数据来源</label>
+          <select id="source" name="source" required><option value="">正在加载…</option></select>
+          <div id="sheet-options" hidden>
+            <label for="sheet">工作表名称 <small>多工作表时必填</small></label>
+            <input id="sheet" name="sheet" type="text">
+          </div>
+          <div id="encoding-options" hidden>
+            <label for="encoding">CSV 编码</label>
+            <select id="encoding" name="encoding"><option value="utf-8-sig">UTF-8</option><option value="gb18030">GB18030</option></select>
+          </div>
+          <label for="file">本地文件</label>
+          <label id="drop-zone" class="drop-zone" for="file"><span aria-hidden="true">↥</span><strong id="file-label">点击选择或拖入文件</strong><small id="file-hint"></small></label>
+          <input id="file" class="file-input" name="file" type="file" aria-label="本地文件" required>
+          <p id="required-column" class="hint"></p>
+          <button id="submit" type="submit" disabled>开始治理</button>
+          <p id="form-status" role="status" class="feedback"></p>
+        </form>
+      </section>
+      <div class="overview-links">
+        <a class="panel" href="#/batches"><strong>治理批次</strong><span>查看导入历史、质量结果和产物</span></a>
+        <a class="panel" href="#/rules"><strong>治理规则</strong><span>查询字段转换和质量判定口径</span></a>
+      </div>
+      </div>
+    </section>
+      <section class="panel history" data-page="batches" aria-labelledby="history-title" hidden>
+        <div class="panel-heading"><h2 id="history-title">治理批次</h2><button id="refresh" type="button" class="secondary">刷新</button></div>
+        <div class="filters">
+          <input id="search" type="search" aria-label="搜索批次" placeholder="搜索文件名或批次编号">
+          <select id="category-filter" aria-label="按数据类型筛选"><option value="">全部类型</option><option>告警</option><option>工单</option><option>资产</option><option>漏洞</option></select>
+          <select id="status-filter" aria-label="按状态筛选"><option value="">全部状态</option><option value="completed">已完成</option><option value="paused">已暂停</option></select>
+        </div>
+        <div id="history-status" role="status" class="hint">正在加载批次…</div>
+        <div class="table-wrap">
+          <table id="batches" hidden>
+            <thead><tr><th scope="col">原始文件</th><th scope="col">来源</th><th scope="col">状态</th><th scope="col">记录数</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="pagination" class="pagination" hidden><button id="previous" type="button" class="secondary">上一页</button><span id="page-count"></span><button id="next" type="button" class="secondary">下一页</button></div>
+      </section>
+    <section id="details" class="panel" data-page="detail" aria-labelledby="detail-title" hidden>
+      <a class="back-link" href="#/batches">← 返回治理批次</a>
+      <div class="panel-heading"><h2 id="detail-title" tabindex="-1">批次详情</h2><span id="detail-state" class="pill"></span></div>
+      <p id="detail-file" class="file-name"></p>
+      <dl id="metrics" class="metrics"></dl>
+      <p id="detail-message"></p>
+      <div id="diagnostics"></div>
+      <div id="downloads" class="downloads"></div>
+      <div id="preview-controls" class="preview-controls" hidden>
+        <button id="preview-standard" class="secondary" type="button">预览标准数据</button>
+        <button id="preview-issues" class="secondary" type="button">预览异常明细</button>
+      </div>
+      <p id="preview-status" class="hint" role="status"></p>
+      <div class="table-wrap"><table id="preview-table" hidden></table></div>
+    </section>
+    <section class="panel" data-page="rules" aria-labelledby="rules-title" hidden>
+      <div class="panel-heading"><h2 id="rules-title">治理规则</h2></div>
+      <div id="rules-body">
+        <p class="hint">项目规则文档 · 逐字段转换与质量判定口径</p>
+        <div class="filters">
+          <select id="rule-document" aria-label="规则类型"><option value="fields">逐字段规则</option><option value="quality">质量检测规则</option></select>
+          <select id="rule-section" aria-label="规则章节"><option value="">全部章节</option></select>
+          <input id="rule-search" type="search" aria-label="搜索规则" placeholder="搜索字段、规则编号或关键词">
+        </div>
+        <p id="rule-status" role="status" class="hint"></p>
+        <div id="rule-results"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
