@@ -1,0 +1,4 @@
+/batches/*
+!/batches/.gitkeep
+__pycache__/
+*.py[cod]

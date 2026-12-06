@@ -1,5 +1,6 @@
 import { byId, node } from "./dom.js";
 import { loadRules } from "./rules.js";
+import { openRecords } from "./records.js";
 
 const form = byId("import-form");
 const source = byId("source");
@@ -72,6 +73,7 @@ function showDetails(report) {
     }
   }
   byId("detail-message").textContent = finished ? "" : [report.rule, report.reason].filter(Boolean).join(" · ");
+  renderStorage(report);
   const diagnostics = byId("diagnostics");
   diagnostics.replaceChildren();
   const lines = [
@@ -95,6 +97,32 @@ function showDetails(report) {
     downloads.append(link);
   }
   byId("detail-title").focus();
+}
+
+function renderStorage(report) {
+  const labels = { pending: "待入库", completed: "已入库", failed: "入库失败", unavailable: "暂无法查询入库状态" };
+  const status = byId("storage-status");
+  const retry = byId("storage-retry");
+  byId("storage-panel").hidden = !report.storage_status;
+  status.textContent = labels[report.storage_status] || "";
+  retry.hidden = report.storage_status === "completed";
+  retry.disabled = false;
+  retry.onclick = async () => {
+    retry.disabled = true;
+    status.textContent = "正在写入数据库…";
+    try {
+      const stored = await request("/api/batches/" + report.batch_id + "/storage", {
+        method: "POST", headers: { "X-Governance-Upload": "1" },
+      });
+      reports = reports.map((row) => row.batch_id === stored.batch_id ? stored : row);
+      if (window.location.hash === "#/batches/" + report.batch_id) renderStorage(stored);
+    } catch (error) {
+      if (window.location.hash === "#/batches/" + report.batch_id) {
+        status.textContent = error.message;
+        retry.disabled = false;
+      }
+    }
+  };
 }
 
 async function preview(report, filename, issues) {
@@ -287,7 +315,7 @@ async function initialize() {
 }
 
 const routeAliases = { overview: "/overview", "import-title": "/import", "history-title": "/batches", "rules-title": "/rules" };
-const pageTitles = { overview: "治理概览", batches: "治理批次", detail: "批次详情", rules: "治理规则" };
+const pageTitles = { overview: "治理概览", batches: "治理批次", detail: "批次详情", rules: "治理规则", records: "数据查询" };
 let activeRoute;
 let requestedRules = false;
 
@@ -297,7 +325,7 @@ function routePage() {
   const batch = /^\/batches\/([a-f0-9]{32})$/.exec(path)?.[1];
   const report = batch && reports.find((item) => item.batch_id === batch);
   const pageName = batch ? (report ? "detail" : "batches")
-    : ["/batches", "/rules"].includes(path) ? path.slice(1) : "overview";
+    : ["/batches", "/rules", "/records"].includes(path) ? path.slice(1) : "overview";
   const nextRoute = pageName + (report ? ":" + batch : "");
   const changed = nextRoute !== activeRoute;
   activeRoute = nextRoute;
@@ -317,6 +345,7 @@ function routePage() {
     requestedRules = true;
     loadRules();
   }
+  if (pageName === "records" && changed) openRecords();
 }
 
 window.addEventListener("hashchange", routePage);

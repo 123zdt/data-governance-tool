@@ -13,6 +13,7 @@
     <nav aria-label="工作台导航">
       <a href="#/overview" data-nav="overview">▤　治理概览</a>
       <a href="#/batches" data-nav="batches">▥　治理批次</a>
+      <a href="#/records" data-nav="records">⌕　数据查询</a>
       <a href="#/rules" data-nav="rules">≡　治理规则</a>
     </nav>
     <div class="local"><span></span>本地工作台</div>
@@ -72,6 +73,10 @@
       <p id="detail-file" class="file-name"></p>
       <dl id="metrics" class="metrics"></dl>
       <p id="detail-message"></p>
+      <div id="storage-panel" class="preview-controls" hidden>
+        <span id="storage-status" role="status" class="hint"></span>
+        <button id="storage-retry" class="secondary" type="button">写入数据库</button>
+      </div>
       <div id="diagnostics"></div>
       <div id="downloads" class="downloads"></div>
       <div id="preview-controls" class="preview-controls" hidden>
@@ -80,6 +85,31 @@
       </div>
       <p id="preview-status" class="hint" role="status"></p>
       <div class="table-wrap"><table id="preview-table" hidden></table></div>
+    </section>
+    <section class="panel" data-page="records" aria-labelledby="records-title" hidden>
+      <div class="panel-heading"><h2 id="records-title">数据查询</h2></div>
+      <form id="record-search" class="record-filters">
+        <label>数据类型<select id="record-category"></select></label>
+        <label>搜索字段<select id="record-field"></select></label>
+        <label>关键词<input id="record-keyword" type="search" maxlength="200" placeholder="输入要查找的值"></label>
+        <label>数据来源<select id="record-source"></select></label>
+        <label>批次编号<input id="record-batch" type="search" maxlength="36" placeholder="可选"></label>
+        <button id="record-submit" type="submit" disabled>搜索数据库</button>
+      </form>
+      <p id="record-status" class="hint" role="status"></p>
+      <div class="table-wrap"><table id="record-table" hidden></table></div>
+      <div id="record-pages" class="pagination" hidden>
+        <button id="record-prev" type="button" class="secondary">上一页</button>
+        <span id="record-page-label"></span>
+        <button id="record-next" type="button" class="secondary">下一页</button>
+      </div>
+      <dialog id="record-dialog" aria-labelledby="record-detail-title">
+        <div class="panel-heading">
+          <h2 id="record-detail-title">标准记录详情</h2>
+          <form method="dialog"><button type="submit" class="secondary">关闭</button></form>
+        </div>
+        <div id="record-detail"></div>
+      </dialog>
     </section>
     <section class="panel" data-page="rules" aria-labelledby="rules-title" hidden>
       <div class="panel-heading"><h2 id="rules-title">治理规则</h2></div>
